@@ -44,7 +44,7 @@ but holds none of their code. plcc provides:
 - the IEC standard library, which covers **Tc2_Standard** (TON, TOF, TP,
   CTU, CTD, CTUD, R_TRIG, F_TRIG, SR, RS, and the string functions);
   `Tc2_Standard.TON` and a bare `TON` are the same block.
-- nothing else from Beckhoff: **Tc2_System, Tc2_Utilities, Tc2_MC2,
+- nothing else from Beckhoff (Tc2_MC2's single-axis blocks are covered by plcc's own motion subset, docs/motion.md): **Tc2_System, Tc2_Utilities, Tc2_MC2,
   Tc2_EtherCAT, Tc3_EventLogger, Tc3_DynamicMemory, ...** wrap TwinCAT
   runtime services (ADS, file I/O, NC axes, EtherCAT). A name from one of them
   is a type-check error that names the library, at the use:

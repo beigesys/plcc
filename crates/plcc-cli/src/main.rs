@@ -492,12 +492,14 @@ fn parse_inputs(inputs: &[PathBuf], stdlib: StdlibOpt, l5x: &plcc_l5x::Options) 
     let mut origins = Vec::new();
     let mut failed = false;
     let mut any_l5x = false;
+    let mut names_motion = false;
     let mut defined: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut shadowed = Vec::new();
     for (input, library) in &inputs.files {
         let source = read_source(input)?;
         let logix = is_l5x_input(input, &source);
         any_l5x |= logix;
+        names_motion |= plcc_stdlib::names_motion(&source);
         let (unit, errors, file_failed) = parse_file(input, &source, l5x);
         let printed_failed = print_parse_diagnostics(input, &source, errors);
         // L5X lowering reports warnings too; only its errors fail the build.
@@ -587,7 +589,11 @@ fn parse_inputs(inputs: &[PathBuf], stdlib: StdlibOpt, l5x: &plcc_l5x::Options) 
 
         let mut prelude = Vec::new();
         let mut prelude_origins = Vec::new();
-        for unit_src in plcc_stdlib::UNITS {
+        // The motion library is compiled in only when a program names it.
+        let units = plcc_stdlib::UNITS
+            .iter()
+            .chain(names_motion.then_some(&plcc_stdlib::MOTION));
+        for unit_src in units {
             let (unit, errors) = plcc_st::parse(unit_src.source);
             if !errors.is_empty() {
                 // A parse error in the bundled library is a compiler bug, not a user

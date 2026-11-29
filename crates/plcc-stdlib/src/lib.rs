@@ -61,6 +61,24 @@ pub const TIMERS: StdlibUnit = StdlibUnit {
     source: include_str!("../st/timers.st"),
 };
 
+/// PLCopen motion control on a virtual axis: `AXIS_REF` and the `MC_*` blocks.
+///
+/// Not in [`UNITS`]: it is only compiled into a program that names it, see
+/// [`names_motion`].
+pub const MOTION: StdlibUnit = StdlibUnit {
+    name: "<plcc-stdlib>/motion.st",
+    source: include_str!("../st/motion.st"),
+};
+
+/// Whether source text refers to the motion library (`AXIS_REF` or an `MC_`
+/// block), so that [`MOTION`] has to be compiled with it. A false positive (a
+/// comment, a user block of the same name) only costs the unused definitions;
+/// a user declaration of the same name replaces the bundled one.
+pub fn names_motion(text: &str) -> bool {
+    let u = text.to_ascii_uppercase();
+    u.contains("AXIS_REF") || u.contains("MC_")
+}
+
 /// Every bundled unit, in a stable order.
 pub const UNITS: &[StdlibUnit] = &[BISTABLE, EDGE, COUNTERS, TIMERS];
 
@@ -111,8 +129,30 @@ mod tests {
     }
 
     #[test]
+    fn names_motion_spots_the_motion_library() {
+        assert!(names_motion("AxisX : AXIS_REF;"));
+        assert!(names_motion("m : mc_moveabsolute;"));
+        assert!(!names_motion("PROGRAM p VAR t : TON; END_VAR END_PROGRAM"));
+    }
+
+    #[test]
+    fn motion_unit_declares_the_plcopen_blocks() {
+        for name in [
+            "MC_Power", "MC_Reset", "MC_Home", "MC_Stop", "MC_Halt", "MC_MoveAbsolute",
+            "MC_MoveRelative", "MC_MoveVelocity", "MC_ReadActualPosition",
+            "MC_ReadActualVelocity", "MC_ReadStatus",
+        ] {
+            assert!(
+                MOTION.source.contains(&format!("FUNCTION_BLOCK {name}\n")),
+                "motion.st is missing {name}"
+            );
+        }
+        assert!(MOTION.source.contains("TYPE AXIS_REF : STRUCT"));
+    }
+
+    #[test]
     fn every_unit_has_an_spdx_header() {
-        for unit in UNITS {
+        for unit in UNITS.iter().chain(std::iter::once(&MOTION)) {
             assert!(
                 unit.source
                     .starts_with("(* SPDX-License-Identifier: MPL-2.0 *)"),

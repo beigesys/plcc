@@ -489,7 +489,11 @@ pub fn parse_project(project: &Project) -> (Option<Parsed>, Vec<Diagnostic>) {
             .filter_map(declaration_name)
             .collect();
         let mut stdlib = Vec::new();
-        for u in plcc_stdlib::UNITS {
+        let motion = project.files.values().any(|t| plcc_stdlib::names_motion(t));
+        let units = plcc_stdlib::UNITS
+            .iter()
+            .chain(motion.then_some(&plcc_stdlib::MOTION));
+        for u in units {
             let (unit, errors) = plcc_st::parse(u.source);
             if let Some(e) = errors.first() {
                 diags.push(Diagnostic::from_miette(e, u.name, u.source, Stage::Parse, None));

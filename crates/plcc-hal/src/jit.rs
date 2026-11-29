@@ -88,7 +88,8 @@ impl JitModule {
             let user: std::collections::HashSet<String> =
                 decls.iter().filter_map(name_of).collect();
             let mut prelude = Vec::new();
-            for u in plcc_stdlib::UNITS {
+            let motion = sources.iter().any(|(_, t)| plcc_stdlib::names_motion(t));
+            for u in plcc_stdlib::UNITS.iter().chain(motion.then_some(&plcc_stdlib::MOTION)) {
                 let (unit, errors) = plcc_st::parse(u.source);
                 if let Some(e) = errors.first() {
                     return Err(format!("bundled stdlib {}: {e}", u.name));

@@ -258,6 +258,6 @@ pub fn library_of(name: &str) -> Option<String> {
 pub fn provided(name: &str) -> bool {
     matches!(
         name.to_uppercase().as_str(),
-        "TC2_STANDARD" | "STANDARD" | "TC2_SYSTEM_BASE"
+        "TC2_STANDARD" | "STANDARD" | "TC2_SYSTEM_BASE" | "TC2_MC2"
     )
 }
