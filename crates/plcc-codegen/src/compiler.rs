@@ -21,6 +21,7 @@ pub mod contract;
 mod bits;
 mod convert;
 mod enums;
+mod externals;
 mod fault;
 mod fbinit;
 mod image;
@@ -2821,6 +2822,9 @@ impl<'ctx> Compiler<'ctx> {
         // CONFIGURATION / RESOURCE VAR_GLOBAL blocks become ordinary VAR_GLOBALs.
         let hoisted = contract::hoist_configuration_globals(unit);
         let unit = hoisted.as_ref().unwrap_or(unit);
+        // VAR_EXTERNAL names a global; it is not storage of its own.
+        let unexternal = externals::strip_externals(unit);
+        let unit = unexternal.as_ref().unwrap_or(unit);
         // EXTENDS: every derived FB/CLASS gets its base's variables and methods.
         // VAR_INST method variables become hidden instance members.
         let lifted = oop::lift_var_inst(unit);
